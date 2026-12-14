@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.os.Build
-import com.ailiwean.core.Utils
 import com.ailiwean.core.zxing.BitmapLuminanceSource
 import com.ailiwean.core.zxing.CustomMultiFormatReader
 import com.ailiwean.core.zxing.core.BinaryBitmap
@@ -25,25 +24,29 @@ object ImgparseHelper {
 
     fun parseFile(filePath: String): Result? {
         val file = File(filePath)
-        if (!file.exists())
+        if (!file.isFile || !file.canRead())
             return null
-        val bitmap: Bitmap = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            Utils.getContext()?.let { it ->
-                it.contentResolver.let { reso ->
-                    ImageDecoder.createSource(reso, Utils.getMediaUriFromPath(it, filePath))
-                }.let {
-                    ImageDecoder.decodeBitmap(it) { decoder, _, _ ->
-                        decoder.setTargetSampleSize(2)
-                        decoder.isMutableRequired = true
-                    }
-                }
-            }
-        } else
-            BitmapFactory.decodeFile(filePath, BitmapFactory.Options().apply {
-                inSampleSize = 2
-            })) ?: return null
 
-        return parseBitmap(bitmap)
+        val bitmap: Bitmap = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, _, _ ->
+                    decoder.setTargetSampleSize(2)
+                    decoder.isMutableRequired = true
+                }
+            } else {
+                BitmapFactory.decodeFile(filePath, BitmapFactory.Options().apply {
+                    inSampleSize = 2
+                })
+            }
+        } catch (_: Exception) {
+            return null
+        } ?: return null
+
+        return try {
+            parseBitmap(bitmap)
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     fun parseBitmap(bitmap: Bitmap?): Result? {
