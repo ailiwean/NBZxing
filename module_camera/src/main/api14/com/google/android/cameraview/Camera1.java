@@ -110,15 +110,10 @@ class Camera1 extends CameraViewImpl {
             }
             if (!openCamera())
                 return false;
+            // A delayed SurfaceTexture callback can finish wiring the preview later.
+            mShowingPreview = true;
             if (mPreview.isReady()) {
                 setUpPreview();
-            }
-            mShowingPreview = true;
-            if (mCamera != null) {
-                try {
-                    mCamera.startPreview();
-                } catch (Exception ignored) {
-                }
             }
             return true;
         }
@@ -150,6 +145,13 @@ class Camera1 extends CameraViewImpl {
                 }
                 mCamera.setPreviewCallback((data, camera) ->
                         mCallback.onPreviewByte(data));
+                // Camera.open() can finish before the TextureView surface is ready.
+                if (mShowingPreview) {
+                    try {
+                        mCamera.startPreview();
+                    } catch (Exception ignored) {
+                    }
+                }
             } catch (IOException ignored) {
             }
         }
