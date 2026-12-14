@@ -58,8 +58,8 @@ class ScanActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.vRightTextView).text = "相册"
         findViewById<TextView>(R.id.vRightTextView)
                 .setOnClickListener { v: View? ->
-                    if (!checkPermissionRW()) {
-                        requstPermissionRW()
+                    if (!hasReadExternalStoragePermission()) {
+                        requestReadExternalStoragePermission()
                         return@setOnClickListener
                     }
                     Matisse.from(this)
@@ -85,22 +85,19 @@ class ScanActivity : AppCompatActivity() {
         }
     }
 
-    fun checkPermissionRW(): Boolean {
+    private fun hasReadExternalStoragePermission(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             checkSelfPermission(
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-
-            checkSelfPermission(
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+                    Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
         } else {
             return true
         }
     }
 
-    fun requstPermissionRW() {
+    private fun requestReadExternalStoragePermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE), 200)
+            requestPermissions(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE), 200)
         }
     }
 
