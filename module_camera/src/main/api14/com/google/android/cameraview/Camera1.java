@@ -77,6 +77,9 @@ class Camera1 extends CameraViewImpl {
 
     private int mDisplayOrientation;
 
+    // TextureView handles preview rotation separately from the captured image orientation.
+    private int mPictureOrientation;
+
     private static final int MAX_PREVIEW_WIDTH = 1920;
 
     private static final int MAX_PREVIEW_HEIGHT = 1080;
@@ -289,20 +292,19 @@ class Camera1 extends CameraViewImpl {
 
     @Override
     void setDisplayOrientation(int displayOrientation) {
-        if (mDisplayOrientation == displayOrientation) {
-            return;
-        }
         if (mPreview != null)
             mPreview.setDisplayOrientation(displayOrientation);
-//        mDisplayOrientation = displayOrientation;
-//        try {
-//            if (isCameraOpened()) {
-//                mCameraParameters.setRotation(calcCameraRotation(displayOrientation));
-//                mCamera.setParameters(mCameraParameters);
-//                mCamera.setDisplayOrientation(calcDisplayOrientation(displayOrientation));
-//            }
-//        } catch (Exception ignored) {
-//        }
+        if (mPictureOrientation == displayOrientation) {
+            return;
+        }
+        mPictureOrientation = displayOrientation;
+        try {
+            if (isCameraOpened()) {
+                mCameraParameters.setRotation(calcCameraRotation(mPictureOrientation));
+                mCamera.setParameters(mCameraParameters);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
@@ -412,7 +414,7 @@ class Camera1 extends CameraViewImpl {
         mPreview.setBufferSize(size.getWidth(), size.getHeight());
         mCameraParameters.setPreviewSize(size.getWidth(), size.getHeight());
         mCameraParameters.setPictureSize(pictureSize.getWidth(), pictureSize.getHeight());
-        mCameraParameters.setRotation(calcCameraRotation(mDisplayOrientation));
+        mCameraParameters.setRotation(calcCameraRotation(mPictureOrientation));
         setAutoFocusInternal(mAutoFocus);
         setFlashInternal(mFlash);
         mCamera.setParameters(mCameraParameters);
