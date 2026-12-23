@@ -310,8 +310,8 @@ abstract class FreeZxingView @JvmOverloads constructor(
 
         if (result != null && !result.text.isNullOrEmpty()) {
             mainHand.post {
-                resultBackFile(result)
                 scanSucHelper()
+                resultBackFile(result)
             }
         } else {
             mainHand.post {
